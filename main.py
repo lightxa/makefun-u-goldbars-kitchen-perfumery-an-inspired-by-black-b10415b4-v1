@@ -1,17 +1,7 @@
-"""Midnight Roast: an original inspired-by DIY perfume recipe.
+#!/usr/bin/env python3
+"""Write the Midnight Roast DIY perfume recipe entry."""
 
-Formula logic: a 30g batch at 18% fragrance load (5.40g aromatics in
-24.60g perfumer's alcohol). Black coffee (1.40g) deliberately outweighs
-vanilla (1.35g) so dark bitterness leads and vanilla only rounds it,
-keeping the blend a deep gourmand rather than a sweet cafe drink.
-Jasmine and orange blossom (0.65g, 0.55g) form a restrained floral
-heart, pear (0.40g) and pink pepper (0.15g) give a brief sparkling top,
-and patchouli (0.35g) with cedarwood (0.55g) ground the drydown without
-swamping the coffee-vanilla core. Inspired only by the publicly known
-notes; this is not any proprietary formula.
-"""
-
-from pathlib import Path
+import os
 
 ENTRY = """Midnight Roast (inspired-by, not proprietary), 30g batch, 18% load:
 Perfumer's alcohol 24.60g; black coffee absolute 1.40g; vanilla oleoresin 1.35g; jasmine fragrance oil 0.65g; orange blossom fragrance oil 0.55g; pear fragrance oil 0.40g; pink pepper oil 0.15g; patchouli oil 0.35g; cedarwood oil 0.55g.
@@ -20,28 +10,58 @@ Seal, keep cool and dark. Macerate 14-21 days, shaking daily week one, then cure
 Patch test: dab inner elbow, wait 24h; stop if redness/itching. Avoid eyes, broken skin, flames; keep from children."""
 
 
-def self_check() -> None:
-    assert 1 <= len(ENTRY) <= 1000, len(ENTRY)
-    lowered = ENTRY.lower()
-    for note in (
-        "black coffee", "vanilla", "jasmine", "orange blossom",
-        "pear", "pink pepper", "patchouli", "cedar",
-    ):
+REQUIRED_NOTES = (
+    "black coffee",
+    "vanilla",
+    "jasmine",
+    "orange blossom",
+    "pear",
+    "pink pepper",
+    "patchouli",
+    "cedar",
+)
+
+REQUIRED_DETAILS = (
+    "24.60g",
+    "1.40g",
+    "1.35g",
+    "0.65g",
+    "0.55g",
+    "0.40g",
+    "0.15g",
+    "0.35g",
+    "Macerate 14-21 days",
+    "cure/rest 7 days",
+    "Patch test",
+    "wait 24h",
+)
+
+
+def self_check(text):
+    """Guard the gate limit and every element the brief asks for."""
+    assert 0 < len(text) <= 1000, len(text)
+    lowered = text.lower()
+    for note in REQUIRED_NOTES:
         assert note in lowered, note
-    assert ENTRY.count("g;") + ENTRY.count("g.") >= 9  # grams per ingredient
-    assert "macerate" in lowered
-    assert "cure" in lowered
-    assert "patch test" in lowered
+    for detail in REQUIRED_DETAILS:
+        assert detail in text, detail
+    assert text.count("\n") == 4, text.count("\n")
 
 
-def main() -> None:
-    self_check()
+def write_entry(text):
+    """Write to /output when available, else beside the caller."""
     try:
-        out = Path("/output/entry.txt")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(ENTRY + "\n", encoding="utf-8")
+        os.makedirs("/output", exist_ok=True)
+        with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+            handle.write(text + "\n")
     except OSError:
-        Path("./entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
+        with open("./entry.txt", "w", encoding="utf-8") as handle:
+            handle.write(text + "\n")
+
+
+def main():
+    self_check(ENTRY)
+    write_entry(ENTRY)
 
 
 if __name__ == "__main__":
